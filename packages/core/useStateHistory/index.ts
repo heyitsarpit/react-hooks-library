@@ -52,19 +52,22 @@ export function useStateHistory<T>(
   const redo = useCallback(() => {
     if (!(redoHistory.current.length && redoAllowed.current)) return
 
-    const lastUndoState = redoHistory.current.pop()
-    lastUndoState && push(lastUndoState)
+    const lastUndoState = redoHistory.current.pop() as T
+    push(lastUndoState)
     redoAllowed.current = true
   }, [push])
 
   const undo = useCallback(() => {
     if (actionHistory.current.length < 1) return
 
-    const lastState = actionHistory.current.pop()
-    lastState && redoHistory.current.push(lastState)
+    const lastState = actionHistory.current.pop() as T
+    redoHistory.current.push(lastState)
 
-    const prev = actionHistory.current[actionHistory.current.length - 1]
-    prev ? setState(prev) : setState(lastSaved.current)
+    if (actionHistory.current.length > 0) {
+      setState(actionHistory.current[actionHistory.current.length - 1])
+    } else {
+      setState(lastSaved.current)
+    }
     rerender({})
     redoAllowed.current = true
   }, [rerender])
